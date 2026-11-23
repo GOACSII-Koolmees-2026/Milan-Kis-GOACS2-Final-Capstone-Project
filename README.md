@@ -1,4 +1,4 @@
-# FINAL PROJECT
+# FINAL CAPSTONE PROJECT
 
 This repository is for all of the programs and files needed for your final project.
 

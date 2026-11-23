@@ -1,5 +1,10 @@
 # config file for API information
 config.py
+*.html
+*.zip
+*.csv
+cache/
+.DS_Store
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
