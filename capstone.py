@@ -51,12 +51,12 @@ def get_caches():
     if not os.path.isfile(co2_cache):
         print(f"CO2 cache file doesn't exist in {co2_cache}, creating a new one.")
         url = "https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/EDGAR/datasets/EDGAR_2026_GHG/IEA_EDGAR_CO2_m_1970_2025.zip"
-        get_file(url, unzip=True, to_exctract=["IEA_EDGAR_CO2_m_1970_2025.xlsx"])
+        get_file(url, unzip=True, to_extract=["IEA_EDGAR_CO2_m_1970_2025.xlsx"])
 
     if not os.path.isfile(temp_cache):
         print(f"Temperature cache file doesn't exist in {temp_cache}, creating a new one.")
         url = "https://ourworldindata.org/grapher/average-monthly-surface-temperature.csv?v=1&csvType=full&useColumnShortNames=false"
-        get_file(url)
+        get_file(url, opener=True)
 
     if not os.path.isfile(map_cache):
         print(f"Map cache file doesn't exist in {map_cache}, creating a new one.")
@@ -199,7 +199,7 @@ def draw_heatmap(data:dict, title:str, label:str, units:str, logarithmic:bool=Fa
 
     country_pos = pd.DataFrame({"NAME": data.keys(), "value": data.values()})
     world_map = world_map.merge(country_pos, on="NAME", how="left") # Connect the map with the countries, to map the CO2 emissions
-    glyph = GeoJSONDataSource(geojson=map.to_json())
+    glyph = GeoJSONDataSource(geojson=world_map.to_json())
 
     fig = figure(title=title, width=900, height=600, tooltips=[("Country", "@NAME"), (f"Value {units}", "@value")])
 
