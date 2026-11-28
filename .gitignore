@@ -1,6 +1,5 @@
 # config file for API information
 config.py
-*.html
 *.zip
 *.csv
 cache/

@@ -85,26 +85,27 @@ def read_carbon():
         if country == "Serbia and Montenegro":
             if "Serbia" in countries_carbon and "Montenegro" in countries_carbon:
                 countries_carbon["Serbia"].extend(emissions)
-                yearly_carbon["Serbia"].append(sum(emissions)/len(emissions))
+                yearly_carbon["Serbia"].append(sum(emissions))
 
                 countries_carbon["Montenegro"].extend(emissions)
-                yearly_carbon["Montenegro"].append(sum(emissions)/len(emissions))
+                yearly_carbon["Montenegro"].append(sum(emissions))
             else:
                 countries_carbon["Serbia"] = emissions.copy()
-                yearly_carbon["Serbia"] = [sum(emissions)/len(emissions)]
+                yearly_carbon["Serbia"] = [sum(emissions)]
 
                 countries_carbon["Montenegro"] = emissions.copy()
-                yearly_carbon["Montenegro"] = [sum(emissions)/len(emissions)]
+                yearly_carbon["Montenegro"] = [sum(emissions)]
             continue # Skips adding the country the other way
 
         if country in countries_carbon:
             countries_carbon[country].extend(emissions)
-            yearly_carbon[country].append(sum(emissions)/len(emissions))
+            yearly_carbon[country].append(sum(emissions))
         else:
             countries_carbon[country] = emissions
-            yearly_carbon[country] = [sum(emissions)/len(emissions)]
+            yearly_carbon[country] = [sum(emissions)]
 
     countries_carbon = dict(sorted(countries_carbon.items())) # Sort
+    yearly_carbon = dict(sorted(yearly_carbon.items())) # Sort
 
     for country in countries_carbon:
         vals = countries_carbon[country]
@@ -234,10 +235,10 @@ def scatter(carbon:list, temp:list) -> figure:
         raise ValueError("Data must be provided for scatter plot function.")
 
     fig = figure(title="CO2 Emission data vs. Temperature data")
-    fig.xaxis.axis_label = "Yearly CO2 Emissions"
-    fig.yaxis.axis_label = "Yearly 2m Temperature"
-    fig.x_range.range_padding = 0.1
-    fig.y_range.range_padding = 0.1
+    fig.xaxis.axis_label = "Yearly CO2 Emissions (Mt)"
+    fig.yaxis.axis_label = "Yearly 2m Temperature (°C)"
+    fig.x_range.range_padding = 0.05
+    fig.y_range.range_padding = 0.05
 
     fig.scatter(carbon, temp, 20, marker="dot", color="red")
 
@@ -252,15 +253,19 @@ def scatter(carbon:list, temp:list) -> figure:
     fig.legend.click_policy = "hide"
     fig.legend.location = "top_right"
 
-    return fig
+    return fig, (slope, intercept)
 
 get_caches() # Download the needed data
 
-average_carbon, yearly_carbon = read_carbon()
-carbon_map = draw_heatmap(average_carbon, "World CO2 Emissions Heatmap", "Average Monthly CO2 Emissions Key (logarithmic) (Mt)", "(Mt)", logarithmic=True)
+average_monthly_carbon, yearly_carbon = read_carbon()
+average_yearly_carbon = {}
+for country, value in yearly_carbon.items():
+    average_yearly_carbon[country] = np.mean(value)
+
+carbon_map = draw_heatmap(average_yearly_carbon, "World CO2 Emissions Heatmap", "Average Annual CO2 Emissions Key (logarithmic) (Mt)", "(Mt)", logarithmic=True)
 
 yearly_temps, _, average_temps  = read_temp()
-temp_map = draw_heatmap(average_temps, "World Temperature Heatmap", "Average Monthly Temperature Key (°C)", "(°C)")
+temp_map = draw_heatmap(average_temps, "World Temperature Heatmap", "Average Annual Temperature Key (°C)", "(°C)")
 
 co2_data = []
 tmp_data = []
@@ -271,7 +276,7 @@ for country in yearly_carbon:
     for idx, val in enumerate(yearly_carbon[country]):
         tmp_data[idx].append(val)
 for val in tmp_data:
-    co2_data.append(sum(val)/len(val))
+    co2_data.append(sum(val)) # Global co2 emissions yearly
 
 
 temperature_data = []
@@ -285,7 +290,37 @@ for country in yearly_temps:
 for val in tmp_data:
     temperature_data.append(sum(val)/len(val))
 
-scatter_plot = scatter(co2_data, temperature_data)
+scatter_plot, line = scatter(co2_data, temperature_data)
 
-plot = column(carbon_map, temp_map, scatter_plot)
+line_graph = figure(title="Yearly Average 2m Temperature")
+line_graph.xaxis.axis_label = "Year"
+line_graph.yaxis.axis_label = "Average 2m Temperature (°C)"
+line_graph.x_range.range_padding = 0
+line_graph.y_range.range_padding = 0.01
+
+x = np.array(range(1970, 2026))
+line_graph.line(x, temperature_data, color="red", line_width=2, line_alpha=1)
+
+slope, intercept = np.polyfit(x, temperature_data, 1) # Make a regression line
+liney = slope * x + intercept # Make a list of points on the line
+r = np.corrcoef(x, temperature_data)[0][1]
+
+line_graph.line(x, liney, color="blue", line_width=3, line_alpha=0.5, legend_label=f"Regression Line r = {r}")
+line_graph.legend.click_policy = "hide"
+line_graph.legend.location = "top_left"
+
+plot = column(carbon_map, temp_map, scatter_plot, line_graph)
 show(plot)
+
+predict_from = list(zip(range(1970, 2026), co2_data)) # Years + Yearly Average CO2 Data
+co2_data = np.array(co2_data[:len(co2_data)-10]).reshape(-1, 1)
+
+print(f"Regression Line: Slope: {line[0]}, Intercept: {line[1]}")
+
+diffs = []
+for idx, (year, co2) in enumerate(predict_from):
+    prediction = line[0]*co2 + line[1]
+    diffs.append(temperature_data[idx] - prediction)
+    print(f"{year}: {prediction}; Real Temp: {temperature_data[idx]}; Diff: {diffs[-1]}")
+diffs = np.mean(diffs)
+print(f"Average deviation: {diffs}") # average deviation
