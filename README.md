@@ -5,8 +5,13 @@ This is my end of semester capstone project for GOA CSII Analysing Data With Pyt
 ## Purpose
 The purpose of my project is to explore the future of climate change through analysing current climate data in Python. I have noticed that there is not really one website a normal person can access that helps them visualise climate change, so I will try to do that. 
 
-## Visualisations
-The visualisations that I have created can be viewed in on the website by clicking the button below.
+## My Research Question
+>How accurately can we use Python to predict global temperatures based on historical data and CO2 emission data?
+
+## Data and Visualisations
+I am using datasets from the IEA EDGAR database and the Our World in Data database. My code automatically downloads these on its first run, there is no need to download the datasets manually.
+
+The visualisations that I have created from this data can be viewed on my website by clicking the button below.
 
 [![Website Button]][Link]
 
