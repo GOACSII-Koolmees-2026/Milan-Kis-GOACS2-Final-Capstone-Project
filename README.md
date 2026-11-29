@@ -18,15 +18,15 @@ The visualisations that I have created from this data can be viewed on my websit
 ## Dependencies and Running
 To run the Python code and analysis, you need to install the following python dependencies:  
 + Bokeh
-+ Urllib
++ GeoPandas
 + Pandas
-+ Geopandas
-+ TQDM
-+ NumPy  
++ NumPy
++ tqdm
++ urllib
 
 The command to install these dependencies is below:
 ```zsh
-pip install bokeh urllib pandas geopandas tqdm numpy
+pip install bokeh geopandas pandas numpy tqdm urllib
 ```
 
 THANK YOU FOR A GREAT SEMESTER! :)  
