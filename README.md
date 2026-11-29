@@ -32,7 +32,7 @@ pip install bokeh geopandas pandas numpy tqdm urllib
 THANK YOU FOR A GREAT SEMESTER! :)  
 
 ## License
-Copyright © 2026 Milan K. All rights reserved.
+Copyright © 2026 Milán K. All rights reserved.
 
 [Link]: https://script.google.com/macros/s/AKfycbyaQQZBKOAxKaq0oAyosU5KK-KldaN4hT3iGvvNsHPJbHFQ-8UWGP-7Gqwf1mhenLg0/exec
 [Website Button]: https://img.shields.io/badge/Climate%20Change%20Predictions-00ADF7?style=for-the-badge
