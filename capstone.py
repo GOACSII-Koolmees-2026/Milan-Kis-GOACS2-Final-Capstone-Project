@@ -1,7 +1,7 @@
 import csv, os, zipfile
 from bokeh.plotting import figure, show
 from bokeh.models import GeoJSONDataSource, LinearColorMapper, LogColorMapper, ColorBar, LogTicker
-from bokeh.layouts import column
+from bokeh.layouts import row, column
 from bokeh.palettes import Reds256 as colors # Red pallete
 from urllib.request import urlretrieve, build_opener, install_opener
 from tqdm.auto import tqdm
@@ -247,13 +247,32 @@ def scatter(carbon:list, temp:list) -> figure:
     slope, intercept = np.polyfit(x, y, 1) # Make a regression line
     liney = slope * x + intercept # Make a list of points on the line
 
-    r = np.corrcoef(x, y)[0][1]
+    r = round(np.corrcoef(x, y)[0][1], 4)
 
     fig.line(x, liney, color="blue", line_width=3, line_alpha=0.5, legend_label=f"Regression Line r = {r}")
     fig.legend.click_policy = "hide"
     fig.legend.location = "top_right"
 
     return fig, (slope, intercept)
+
+def line_graph(data:list, title:str, ylabel:str) -> figure:
+    fig = figure(title=title)
+    fig.xaxis.axis_label = "Year"
+    fig.yaxis.axis_label = ylabel
+    fig.x_range.range_padding = 0
+    fig.y_range.range_padding = 0.01
+
+    x = np.array(range(1970, 2026))
+    fig.line(x, data, color="red", line_width=2, line_alpha=1)
+
+    slope, intercept = np.polyfit(x, data, 1) # Make a regression line
+    liney = slope * x + intercept # Make a list of points on the line
+    r = round(np.corrcoef(x, data)[0][1], 4)
+
+    fig.line(x, liney, color="blue", line_width=3, line_alpha=0.5, legend_label=f"Regression Line r = {r}")
+    fig.legend.click_policy = "hide"
+    fig.legend.location = "top_left"
+    return fig
 
 get_caches() # Download the needed data
 
@@ -292,24 +311,11 @@ for val in tmp_data:
 
 scatter_plot, line = scatter(co2_data, temperature_data)
 
-line_graph = figure(title="Yearly Average 2m Temperature")
-line_graph.xaxis.axis_label = "Year"
-line_graph.yaxis.axis_label = "Average 2m Temperature (°C)"
-line_graph.x_range.range_padding = 0
-line_graph.y_range.range_padding = 0.01
+temp_line = line_graph(temperature_data, "Annual Average 2m Temperature", "Average 2m Temperature (°C)")
+co2_line = line_graph(co2_data, "Annual Total CO2 Emissions", "Total CO2 Emissions (Mt)")
 
-x = np.array(range(1970, 2026))
-line_graph.line(x, temperature_data, color="red", line_width=2, line_alpha=1)
-
-slope, intercept = np.polyfit(x, temperature_data, 1) # Make a regression line
-liney = slope * x + intercept # Make a list of points on the line
-r = np.corrcoef(x, temperature_data)[0][1]
-
-line_graph.line(x, liney, color="blue", line_width=3, line_alpha=0.5, legend_label=f"Regression Line r = {r}")
-line_graph.legend.click_policy = "hide"
-line_graph.legend.location = "top_left"
-
-plot = column(carbon_map, temp_map, scatter_plot, line_graph)
+lines = row(co2_line, temp_line)
+plot = column(lines, scatter_plot, carbon_map, temp_map)
 show(plot)
 
 predict_from = list(zip(range(1970, 2026), co2_data)) # Years + Yearly Average CO2 Data

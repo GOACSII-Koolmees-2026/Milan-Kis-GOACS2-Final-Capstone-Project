@@ -1,6 +1,7 @@
 # config file for API information
 config.py
 *.zip
+*.html
 *.csv
 cache/
 .DS_Store
